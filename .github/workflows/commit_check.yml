@@ -1,0 +1,32 @@
+name: Commit Check
+
+on:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  commit-check:
+    name: Commit-Check
+    runs-on: ubuntu-latest
+    if: >-
+      !startsWith(github.head_ref, 'release-please-') && 
+      !startsWith(github.head_ref, 'dependabot/')
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: commit-check/commit-check-action@v2
+        with:
+          message: true
+          branch: false
+          author-name: false
+          author-email: false
+          job-summary: true
+          pr-comments: ${{ github.event_name == 'pull_request' }}
